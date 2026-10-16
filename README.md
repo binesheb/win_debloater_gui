@@ -20,12 +20,22 @@ An unattended self-updater is intentionally not enabled in this prototype becaus
 
 ### Manual update
 
-For a source checkout:
+For a source checkout, run these commands from the repository directory:
 
 ```powershell
+# Stop if this reports modified or untracked files; back them up or commit them first.
+git status --short
+
+# Fetch only the trusted main branch, then inspect what would be applied.
 git fetch origin main --prune
+git log --oneline --decorate HEAD..origin/main
+
+# Apply updates only when the working tree is clean and the changes are expected.
 git pull --ff-only origin main
+git status --short
 ```
+
+If `git status --short` reports local changes before updating, do not discard them to force an update. Back them up or commit them first. The fast-forward-only pull prevents an update from creating an unexpected merge commit.
 
 To reproduce a known version or roll back, check out a known-good commit and rebuild. Release tags, once introduced for packaged builds, should be used for manual distribution and rollback rather than as an alternate automatic-update source.
 
